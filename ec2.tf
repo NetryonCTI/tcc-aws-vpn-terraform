@@ -29,7 +29,7 @@ resource "aws_security_group" "server_sg" {
     cidr_blocks = [var.vlan10_ti_cidr]
   }
 
-  # 2. Painel Web IoT/OT (Porta 8080) -> Acessível pelas VLANs autorizadas (TI, Colab, DMZ, IoT)
+  # 2. Painel Web IoT/OT (Porta 8080) -> Exclusivo para VLAN 40 (IoT)
   ingress {
     description = "Dashboard IoT via VPN"
     from_port   = 8080
@@ -79,6 +79,15 @@ resource "aws_security_group" "server_sg" {
     cidr_blocks = ["0.0.0.0/0"]
   }
 
+  # 7. Monitoramento Zabbix Agent 2 (Porta 10050) -> Exclusivo para o Zabbix Server
+  ingress {
+    description = "Zabbix Agent exclusivo via Zabbix Server"
+    from_port   = 10050
+    to_port     = 10050
+    protocol    = "tcp"
+    cidr_blocks = ["192.168.10.101/32"]
+  }
+
   egress {
     from_port   = 0
     to_port     = 0
@@ -102,6 +111,7 @@ resource "aws_instance" "server" {
   source_dest_check           = false
   user_data_replace_on_change = true
   iam_instance_profile        = "LabInstanceProfile"
+  key_name                    = "vockey"
 
   user_data = <<-EOF
               #!/bin/bash
@@ -109,7 +119,7 @@ resource "aws_instance" "server" {
 
               # 1. Instala o StrongSwan, Python3 e AWS CLI
               apt-get update -y
-              apt-get install -y strongswan python3 awscli
+              apt-get install -y strongswan python3 awscli wget
 
               # 2. Ativa o encaminhamento de pacotes (IP Forwarding) no Kernel
               sysctl -w net.ipv4.ip_forward=1
@@ -310,6 +320,24 @@ resource "aws_instance" "server" {
               systemctl daemon-reload
               systemctl enable vpn-cloudwatch-monitor
               systemctl start vpn-cloudwatch-monitor
+
+              # 8. Instalacao e Configuracao do Zabbix Agent 2 (Host: aws)
+              wget -q https://repo.zabbix.com/zabbix/7.0/ubuntu/pool/main/z/zabbix-release/zabbix-release_latest+ubuntu22.04_all.deb
+              dpkg -i zabbix-release_latest+ubuntu22.04_all.deb
+              apt-get update -y
+              apt-get install -y zabbix-agent2
+
+              sed -i 's/^Server=127.0.0.1/Server=192.168.10.101/' /etc/zabbix/zabbix_agent2.conf
+              sed -i 's/^ServerActive=127.0.0.1/ServerActive=192.168.10.101/' /etc/zabbix/zabbix_agent2.conf
+              sed -i 's/^Hostname=Zabbix server/Hostname=aws/' /etc/zabbix/zabbix_agent2.conf
+
+              echo "zabbix ALL=(ALL) NOPASSWD: /usr/sbin/ipsec status" > /etc/sudoers.d/zabbix-ipsec
+              chmod 440 /etc/sudoers.d/zabbix-ipsec
+
+              echo 'UserParameter=ipsec.tunnel.status,sudo /usr/sbin/ipsec status | grep -q "ESTABLISHED" && echo 1 || echo 0' > /etc/zabbix/zabbix_agent2.d/ipsec.conf
+
+              systemctl enable zabbix-agent2
+              systemctl restart zabbix-agent2
               EOF
 
   tags = {
