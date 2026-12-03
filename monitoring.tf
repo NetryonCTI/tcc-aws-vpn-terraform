@@ -202,15 +202,14 @@ resource "aws_cloudwatch_metric_alarm" "vpn_tunnel_alarm" {
 }
 
 # 4. VPC Flow Logs para Auditoria Zero Trust via Amazon S3 (Compatível com AWS Academy)
-
-resource "aws_flow_log" "tcc_vpc_flow_log" {
-  log_destination = "arn:aws:s3:::tcc-netryon-flow-logs-20261118125612525800000001"
-  log_destination_type     = "s3"
-  traffic_type             = "ALL"
-  vpc_id                   = aws_vpc.main.id
-  max_aggregation_interval = 60
-
-  tags = {
-    Name = "FlowLogs-VPC-TCC"
-  }
-}
+# resource "aws_flow_log" "tcc_vpc_flow_log" {
+#   log_destination          = "arn:aws:s3:::tcc-netryon-flow-logs-20261118125612525800000001"
+#   log_destination_type     = "s3"
+#   traffic_type             = "ALL"
+#   vpc_id                   = aws_vpc.main.id
+#   max_aggregation_interval = 60
+#
+#   tags = {
+#     Name = "FlowLogs-VPC-TCC"
+#   }
+# }
