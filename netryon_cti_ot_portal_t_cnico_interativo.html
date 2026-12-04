@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Netryon CTI OT | Infraestrutura Híbrida &amp; Cibersegurança — SENAI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Google Fonts: Space Grotesk, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#060911',
+                            panel: '#0d1322',
+                            card: '#111a2e',
+                            border: '#1e293b',
+                            cyan: '#00f0ff',
+                            emerald: '#10b981',
+                            amber: '#f59e0b',
+                            rose: '#f43f5e',
+                            violet: '#8b5cf6'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #060911;
+            color: #e2e8f0;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(0, 240, 255, 0.05) 0%, transparent 35%),
+                radial-gradient(circle at 85% 80%, rgba(16, 185, 129, 0.05) 0%, transparent 35%),
+                linear-gradient(to right, rgba(30, 41, 59, 0.25) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(30, 41, 59, 0.25) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 40px 40px, 40px 40px;
+        }
+        .cyber-border {
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            box-shadow: 0 0 20px rgba(0, 240, 255, 0.03);
+        }
+        .cyber-border-emerald {
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            box-shadow: 0 0 20px rgba(16, 185, 129, 0.05);
+        }
+        @keyframes pulse-flow {
+            0% { stroke-dashoffset: 24; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .tunnel-line {
+            stroke-dasharray: 8 4;
+            animation: pulse-flow 1s linear infinite;
+        }
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #060911;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #38bdf8;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-cyan-500 selection:text-slate-950">
+
+    <!-- 1. TOP SOC STATUS BAR -->
+    <div class="sticky top-0 z-50 bg-cyber-bg/90 backdrop-blur-md border-b border-slate-800/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between text-xs font-mono">
+            <div class="flex items-center space-x-3">
+                <div class="flex items-center space-x-2 bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-full">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span class="font-semibold">HA FGCP IN-SYNC // CLUSTER_NETRYON</span>
+                </div>
+                <span class="hidden md:inline-block text-slate-500">|</span>
+                <span class="hidden md:inline-block text-slate-400">FortiOS <strong class="text-slate-200">v7.4.12 (build2902)</strong> | VDOM: <strong class="text-cyan-400">NEOXGATE</strong></span>
+                <span class="hidden lg:inline-block text-slate-500">|</span>
+                <span class="hidden lg:inline-block text-slate-400">AWS VPC: <strong class="text-amber-400">10.0.0.0/16 · EC2 10.0.1.10 (us-east-1)</strong></span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="hidden xl:flex items-center space-x-5 font-sans text-sm font-medium text-slate-300">
+                <a href="#visao-geral" class="hover:text-cyan-400 transition">Visão Executiva</a>
+                <a href="#arquitetura" class="hover:text-cyan-400 transition">Topologia Híbrida</a>
+                <a href="#zero-trust" class="hover:text-cyan-400 transition">Matriz Zero Trust</a>
+                <a href="#codigo-iac" class="hover:text-cyan-400 transition">IaC &amp; Configs</a>
+                <a href="#servicos-ativos" class="text-emerald-400 hover:text-emerald-300 transition flex items-center gap-1">
+                    <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Serviços &amp; NOC
+                </a>
+            </nav>
+
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <span id="live-clock" class="text-cyan-400 font-semibold">00:00:00 BRT</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. HERO SECTION -->
+    <header class="relative pt-10 pb-12 border-b border-slate-800/80 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+                <div class="max-w-3xl">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-md bg-cyan-500/10 border border-cyan-500/30 text-cyan-300 text-xs font-mono mb-4">
+                        <i data-lucide="shield-check" class="w-4 h-4"></i>
+                        <span>TRABALHO DE CONCLUSÃO DE CURSO (TCC) • SENAI "PAULO ANTONIO SKAF"</span>
+                    </div>
+                    <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight text-white leading-tight">
+                        NETRYON <span class="text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-sky-400 to-emerald-400">CTI OT</span>
+                    </h1>
+                    <p class="mt-3 text-lg sm:text-xl text-slate-300 font-normal leading-relaxed">
+                        Infraestrutura Híbrida em <span class="text-emerald-400 font-medium">Alta Disponibilidade (FGCP Ativo-Passivo)</span>, <span class="text-cyan-400 font-medium">Active Directory (LDAP &amp; Captive Portal)</span>, DMZ Nginx via VIP/DNAT, Observabilidade Zabbix/Grafana + CloudWatch e Túnel IPsec IKEv2 com a AWS.
+                    </p>
+                    <div class="mt-6 flex flex-wrap gap-3">
+                        <a href="#arquitetura" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-semibold text-sm transition shadow-lg shadow-cyan-500/20">
+                            <i data-lucide="network" class="w-4 h-4"></i>
+                            Explorar Topologia
+                        </a>
+                        <a href="#simulador-zt" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-100 border border-slate-700 font-medium text-sm transition">
+                            <i data-lucide="terminal" class="w-4 h-4 text-emerald-400"></i>
+                            Simulador Zero Trust
+                        </a>
+                        <a href="#codigo-iac" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-medium text-sm transition">
+                            <i data-lucide="code-2" class="w-4 h-4"></i>
+                            Scripts HA, Policies &amp; Terraform
+                        </a>
+                    </div>
+                </div>
+
+                <!-- LIVE TELEMETRY MINI-PANEL -->
+                <div class="w-full lg:w-[410px] bg-cyber-panel/90 cyber-border rounded-xl p-5 backdrop-blur-sm">
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+                        <div class="flex items-center gap-2">
+                            <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+                            <span class="font-mono text-xs uppercase tracking-wider text-slate-300 font-semibold">Status Cluster HA &amp; IPsec</span>
+                        </div>
+                        <span id="ha-badge" class="px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                            FGCP: FGT-FILIAL (PRIMARY)
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-3 font-mono">
+                        <div class="bg-cyber-card p-3 rounded-lg border border-slate-800">
+                            <div class="text-[11px] text-slate-400">PHASE 2 SELECTORS</div>
+                            <div class="text-xl font-bold text-emerald-400 mt-0.5 flex items-center gap-1.5">
+                                <span id="tunnel-count">4/4 UP</span>
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                            </div>
+                            <div class="text-[10px] text-slate-500 mt-1">TI • Colab • DMZ • IoT</div>
+                        </div>
+                        <div class="bg-cyber-card p-3 rounded-lg border border-slate-800">
+                            <div class="text-[11px] text-slate-400">HEARTBEAT HA (lan3)</div>
+                            <div class="text-xl font-bold text-cyan-400 mt-0.5" id="latency-val">121 ms</div>
+                            <div class="text-[10px] text-emerald-400 mt-1">Session-Pickup: ON | Override: OFF</div>
+                        </div>
+                        <div class="bg-cyber-card p-3 rounded-lg border border-slate-800">
+                            <div class="text-[11px] text-slate-400">AD LDAP &amp; NGINX DMZ</div>
+                            <div class="text-sm font-bold text-slate-100 mt-1">192.168.10.50</div>
+                            <div class="text-[10px] text-emerald-400 mt-1">AD Estático | DMZ: .30.60</div>
+                        </div>
+                        <div class="bg-cyber-card p-3 rounded-lg border border-slate-800">
+                            <div class="text-[11px] text-slate-400">AWS EC2 STRONGSWAN</div>
+                            <div class="text-sm font-bold text-amber-400 mt-1">10.0.1.10</div>
+                            <div class="text-[10px] text-slate-400 mt-1">VPC 10.0.0.0/16 • IP Público Dinâmico</div>
+                        </div>
+                    </div>
+
+                    <button onclick="simulateFailover()" id="failover-btn" class="mt-4 w-full py-2 px-3 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-mono text-cyan-300 flex items-center justify-center gap-2 transition">
+                        <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+                        <span>Simular Failover Cluster FGCP (FILIAL ↔ MTZ)</span>
+                    </button>
+                    <p id="failover-log" class="mt-2 text-[11px] font-mono text-slate-400 text-center">
+                        Cluster_Netryon (Group 10) • GUI: https://192.168.10.1 • Sync via lan3
+                    </p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
+
+        <!-- 3. SEÇÃO 01 — VISÃO EXECUTIVA -->
+        <section id="visao-geral" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">01 // Executive Summary</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Arquitetura em Produção &amp; Pilares de Segurança</h2>
+                </div>
+                <p class="text-sm text-slate-400 mt-2 md:mt-0">Estado atual homologado nos appliances FortiGate 40F, Proxmox VE e AWS Cloud</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Card 1: Isolamento Estrito de OT / IoT -->
+                <div class="bg-cyber-panel cyber-border rounded-xl p-6 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-lg bg-rose-500/10 border border-rose-500/30 flex items-center justify-center text-rose-400 mb-4">
+                        <i data-lucide="shield-alert" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">Isolamento Estrito de OT / IoT</h3>
+                    <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+                        A <strong>VLAN 40 (192.168.40.0/24, VM-IoT 192.168.40.102)</strong> opera sem rota ou NAT para a Internet pública (propositalmente ausente na <code>Policy ID 4</code>), enviando telemetria exclusivamente para o coletor Python na AWS (<code>10.0.1.10:8080</code>) via túnel IPsec (<code>Policy ID 12</code> + AWS SG <code>sg_servidor_tcc</code> exclusivo para <code>192.168.40.0/24</code>).
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs font-mono text-rose-400 flex items-center gap-1.5">
+                        <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                        <span>VLAN 40 sem WAN e isolada lateralmente</span>
+                    </div>
+                </div>
+
+                <!-- Card 2: Identidade AD, Captive Portal & DMZ Isolada -->
+                <div class="bg-cyber-panel cyber-border rounded-xl p-6 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-lg bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 mb-4">
+                        <i data-lucide="user-check" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">Identidade AD, Captive Portal &amp; DMZ Isolada</h3>
+                    <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+                        <strong>Windows Server AD</strong> com IP estático <code>192.168.10.50</code> (<code>netryon.local</code>, LDAP <code>AD_Netryon</code>) autentica o <strong>Captive Portal</strong> na VLAN 20 (<code>Grupo_Colab_Fortigate</code>). A <strong>DMZ (VLAN 30)</strong> opera sem DHCP com Nginx estático em <code>192.168.30.60</code> usando apenas DNS público (<code>8.8.8.8/1.1.1.1</code>), sem acesso ao AD, publicado via <code>VIP_Nginx_DMZ (:80)</code> e SSH exclusivo da TI (<code>Policy ID 32</code>).
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs font-mono text-cyan-400 flex items-center gap-1.5">
+                        <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                        <span>AD .10.50 | Nginx DMZ .30.60 | SSH Pol 32</span>
+                    </div>
+                </div>
+
+                <!-- Card 3: Cluster HA FGCP, Zabbix/Grafana & AWS CloudWatch -->
+                <div class="bg-cyber-panel cyber-border-emerald rounded-xl p-6 relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-lg bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mb-4">
+                        <i data-lucide="layers" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-display text-lg font-bold text-white">Cluster HA FGCP, Zabbix/Grafana &amp; CloudWatch</h3>
+                    <p class="mt-2 text-sm text-slate-300 leading-relaxed">
+                        Dois <strong>FortiGate 40F</strong> em cluster <strong>FGCP Ativo-Passivo</strong> (<code>Cluster_Netryon</code>, Group 10, <code>in-sync</code> via <code>lan3</code>, monitorando <code>lan1/lan2</code>) + observabilidade ponta a ponta com <strong>Zabbix/Grafana (192.168.10.101)</strong> coletando SNMP dos firewalls e Zabbix Agent 2 na EC2 via <code>TCP 10050</code> + Dashboard CloudWatch <code>TCC-Netryon-AWS-VPN</code> com métrica <code>TunnelStatus</code>.
+                    </p>
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 text-xs font-mono text-emerald-400 flex items-center gap-1.5">
+                        <i data-lucide="server" class="w-3.5 h-3.5"></i>
+                        <span>Failover Transparente • NOC + CloudWatch</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. SEÇÃO 02 — DIAGRAMA VISUAL DA ARQUITETURA HÍBRIDA -->
+        <section id="arquitetura" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">02 // Hybrid Cloud Topology</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Diagrama Visual da Arquitetura Híbrida</h2>
+                </div>
+                <div class="flex items-center gap-3 mt-2 md:mt-0 text-xs font-mono">
+                    <span class="flex items-center gap-1.5 text-emerald-400"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span> HA FGCP + IPsec 4/4 UP</span>
+                    <span class="flex items-center gap-1.5 text-cyan-400"><span class="w-2.5 h-2.5 rounded-full bg-cyan-400"></span> Trunk 802.1Q (GW .1)</span>
+                </div>
+            </div>
+
+            <div class="bg-cyber-panel cyber-border rounded-2xl p-6 lg:p-8">
+                <div class="grid grid-cols-1 lg:grid-cols-11 gap-6 items-center">
+
+                    <!-- LADO ESQUERDO: SENAI ON-PREMISES -->
+                    <div class="lg:col-span-5 bg-cyber-card/90 border border-slate-800 rounded-xl p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-lg bg-cyan-500/10 text-cyan-400">
+                                    <i data-lucide="building-2" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-white text-base">SENAI On-Premises</h3>
+                                    <p class="text-xs font-mono text-slate-400">Cluster_Netryon (FGCP A-P) • VDOM: NEOXGATE</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 text-[11px] font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 rounded">
+                                HA In-Sync (2x 40F)
+                            </span>
+                        </div>
+
+                        <!-- FortiGate Appliance Box -->
+                        <div class="bg-slate-900/90 border border-cyan-500/40 rounded-lg p-3.5">
+                            <div class="flex flex-wrap items-center justify-between gap-1 text-xs font-mono">
+                                <span class="text-cyan-400 font-bold flex items-center gap-1.5">
+                                    <i data-lucide="flame" class="w-4 h-4 text-rose-500"></i>
+                                    FGT-VDOM-FILIAL + FGT-VDOM-MTZ
+                                </span>
+                                <span class="text-slate-400">WAN: <strong class="text-slate-200">lan2</strong> | Trunk: <strong class="text-cyan-300">lan1</strong> | HB: <strong class="text-emerald-400">lan3</strong></span>
+                            </div>
+                            <div class="mt-2 flex flex-wrap gap-1.5 text-[11px] font-mono text-slate-300">
+                                <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">GUI: https://192.168.10.1</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">VIP: lan2:80 → .30.60:80</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">LDAP AD: .10.50</span>
+                                <span class="px-2 py-0.5 rounded bg-slate-800 border border-slate-700">Pol 32: SSH TI→DMZ</span>
+                            </div>
+                        </div>
+
+                        <!-- Switch Cisco + Proxmox + 4 VLANs -->
+                        <div class="space-y-2.5">
+                            <div class="text-center text-[11px] font-mono text-cyan-400 leading-snug bg-slate-950/60 border border-slate-800 rounded-lg p-2">
+                                <div class="font-semibold">Switch Cisco Catalyst WS-C2960S-24TD-L (SW-MATRIZ-HF)</div>
+                                <div class="text-[10px] text-slate-400">Trunks Gi1/0/1-3 + Hardening VLAN 999 • Proxmox VE 9.2.2 (192.168.10.100 · vmbr0 VLAN Aware)</div>
+                            </div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-mono text-xs">
+                                <!-- VLAN 10 -->
+                                <div class="p-3 rounded-lg bg-slate-900/80 border-l-4 border-cyan-400 border border-slate-800">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold text-cyan-300">VLAN 10 (TI, AD &amp; NOC)</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 bg-emerald-500/20 text-emerald-300 rounded">DHCP + MAC</span>
+                                    </div>
+                                    <div class="text-slate-300 mt-1">192.168.10.0/24 (GW: .1)</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">Pool .100–.200 (DNS .10.50)</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">AD: .10.50 | PVE: .10.100 | Zbx: .10.101 | TI: .10.102</div>
+                                </div>
+
+                                <!-- VLAN 20 -->
+                                <div class="p-3 rounded-lg bg-slate-900/80 border-l-4 border-sky-400 border border-slate-800">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold text-sky-300">VLAN 20 (Colab)</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 bg-amber-500/20 text-amber-300 rounded">CAPTIVE PORTAL</span>
+                                    </div>
+                                    <div class="text-slate-300 mt-1">192.168.20.0/24 (GW: .1)</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">Pool .100–.200 (DNS .10.50)</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">VM Colab: .20.101 (MAC reservado)</div>
+                                </div>
+
+                                <!-- VLAN 30 -->
+                                <div class="p-3 rounded-lg bg-slate-900/80 border-l-4 border-violet-400 border border-slate-800">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold text-violet-300">VLAN 30 (DMZ)</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 bg-rose-500/20 text-rose-300 rounded">NO DHCP</span>
+                                    </div>
+                                    <div class="text-slate-300 mt-1">192.168.30.0/24 (GW: .1)</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">Nginx Estático: .30.60 (DNS 8.8.8.8/1.1.1.1)</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">VIP :80 | SSH só VLAN 10 (Pol 32) | Sem AD</div>
+                                </div>
+
+                                <!-- VLAN 40 -->
+                                <div class="p-3 rounded-lg bg-slate-900/80 border-l-4 border-emerald-400 border border-slate-800">
+                                    <div class="flex justify-between items-center">
+                                        <span class="font-bold text-emerald-300">VLAN 40 (IoT / OT)</span>
+                                        <span class="text-[10px] px-1.5 py-0.5 bg-amber-500/20 text-amber-300 rounded">ISOLADA</span>
+                                    </div>
+                                    <div class="text-slate-300 mt-1">192.168.40.0/24 (GW: .1)</div>
+                                    <div class="text-[10px] text-slate-400 mt-0.5">Pool .100–.200 | VM-IoT: .40.102 (MAC)</div>
+                                    <div class="text-[10px] text-slate-300 mt-0.5">Só AWS :8080 (sem WAN)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- CENTRO: TÚNEL IPSEC SITE-TO-SITE -->
+                    <div class="lg:col-span-2 flex flex-col items-center justify-center py-4">
+                        <div class="w-full bg-slate-900/90 border border-emerald-500/40 rounded-xl p-3 text-center space-y-2 shadow-lg shadow-emerald-500/5">
+                            <div class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+                                <i data-lucide="shield" class="w-5 h-5"></i>
+                            </div>
+                            <div class="font-mono text-xs font-bold text-emerald-400">IPsec Site-to-Site</div>
+                            <div class="text-[10px] font-mono text-slate-300">IKEv2 • AES-256 / SHA-256 / DH 14</div>
+                            <div class="text-[10px] font-mono text-amber-300">IP Público Dinâmico (Terraform)</div>
+                            <svg class="w-full h-6" viewBox="0 0 120 20">
+                                <line x1="0" y1="10" x2="120" y2="10" stroke="#10b981" stroke-width="3" class="tunnel-line" />
+                            </svg>
+                            <div class="space-y-1 text-[10px] font-mono text-left bg-slate-950/80 p-2 rounded border border-slate-800">
+                                <div class="text-emerald-400">● vpn-aws-ti (UP)</div>
+                                <div class="text-emerald-400">● vpn-aws-colab (UP)</div>
+                                <div class="text-emerald-400">● vpn-aws-dmz (UP)</div>
+                                <div class="text-emerald-400">● vpn-aws-iot (UP)</div>
+                            </div>
+                            <div class="text-[10px] font-mono text-slate-400">Rota: 10.0.1.0/24 → vpn-aws-ec2</div>
+                        </div>
+                    </div>
+
+                    <!-- LADO DIREITO: AWS CLOUD (us-east-1) -->
+                    <div class="lg:col-span-4 bg-cyber-card/90 border border-slate-800 rounded-xl p-5 space-y-4">
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <div class="flex items-center gap-2.5">
+                                <div class="p-2 rounded-lg bg-amber-500/10 text-amber-400">
+                                    <i data-lucide="cloud" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-white text-base">AWS Cloud (us-east-1)</h3>
+                                    <p class="text-xs font-mono text-slate-400">VPC-TCC-Empresa • Terraform IaC</p>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 text-[11px] font-mono bg-amber-500/10 text-amber-300 border border-amber-500/30 rounded">
+                                10.0.0.0/16
+                            </span>
+                        </div>
+
+                        <!-- Subnet & Security Group -->
+                        <div class="bg-slate-900/90 border border-amber-500/30 rounded-lg p-3.5 space-y-3 font-mono text-xs">
+                            <div class="flex items-center justify-between">
+                                <span class="text-amber-300 font-bold">Subnet: 10.0.1.0/24 (us-east-1a)</span>
+                                <span class="text-[10px] text-slate-400">src_dst_chk=false</span>
+                            </div>
+
+                            <!-- Security Group Box -->
+                            <div class="bg-slate-950/90 border border-slate-800 rounded p-2.5 space-y-1.5">
+                                <div class="text-[11px] text-cyan-400 font-semibold flex items-center gap-1.5">
+                                    <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                                    SG: sg_servidor_tcc (Defesa em Profundidade)
+                                </div>
+                                <div class="text-[10.5px] text-slate-300 space-y-1">
+                                    <div>• <strong class="text-emerald-400">TCP 22 (SSH):</strong> Exclusivo 192.168.10.0/24 (vockey)</div>
+                                    <div>• <strong class="text-cyan-400">TCP 8080 (IoT):</strong> Exclusivo 192.168.40.0/24</div>
+                                    <div>• <strong class="text-violet-400">TCP 10050 (Zabbix):</strong> Exclusivo 192.168.10.101/32</div>
+                                    <div>• <strong class="text-amber-400">ICMP:</strong> 4 VLANs | <strong class="text-amber-400">IPsec:</strong> UDP 500/4500 &amp; IP 50</div>
+                                </div>
+                            </div>
+
+                            <!-- EC2 Instance Box -->
+                            <div class="bg-emerald-950/20 border border-emerald-500/40 rounded-lg p-3 space-y-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="font-bold text-white flex items-center gap-1.5">
+                                        <i data-lucide="server" class="w-4 h-4 text-emerald-400"></i>
+                                        EC2 t3.micro (Ubuntu 22.04 LTS)
+                                    </span>
+                                    <span class="text-emerald-400 font-bold">10.0.1.10</span>
+                                </div>
+                                <div class="grid grid-cols-2 gap-2 text-[10.5px]">
+                                    <div class="bg-slate-900/90 p-2 rounded border border-slate-800">
+                                        <div class="text-slate-400">VPN Daemon</div>
+                                        <div class="text-slate-200 font-semibold">StrongSwan IKEv2</div>
+                                        <div class="text-[10px] text-emerald-400">right=%any + DPD</div>
+                                    </div>
+                                    <div class="bg-slate-900/90 p-2 rounded border border-slate-800">
+                                        <div class="text-slate-400">Coletor Python :8080</div>
+                                        <div class="text-slate-200 font-semibold">iot-dashboard</div>
+                                        <div class="text-[10px] text-cyan-400">Auditoria IP Origem</div>
+                                    </div>
+                                    <div class="bg-slate-900/90 p-2 rounded border border-slate-800">
+                                        <div class="text-slate-400">CloudWatch Monitor</div>
+                                        <div class="text-slate-200 font-semibold">TCC/VPN Metric</div>
+                                        <div class="text-[10px] text-amber-400">TunnelStatus (30s)</div>
+                                    </div>
+                                    <div class="bg-slate-900/90 p-2 rounded border border-slate-800">
+                                        <div class="text-slate-400">Zabbix Agent 2</div>
+                                        <div class="text-slate-200 font-semibold">Hostname: aws</div>
+                                        <div class="text-[10px] text-violet-400">ipsec.tunnel.status</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. SEÇÃO 03 — MATRIZ ZERO TRUST & SIMULADOR -->
+        <section id="zero-trust" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">03 // Zero Trust Policy Matrix</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Matriz de Segurança Zero Trust &amp; Identidade por VLAN</h2>
+                </div>
+                <!-- Filter Buttons -->
+                <div class="flex flex-wrap gap-2 mt-3 md:mt-0 font-mono text-xs">
+                    <button onclick="filterMatrix('all')" class="matrix-btn px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-semibold" data-filter="all">Todas as VLANs</button>
+                    <button onclick="filterMatrix('vlan10')" class="matrix-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-filter="vlan10">VLAN 10 (TI/AD)</button>
+                    <button onclick="filterMatrix('vlan20')" class="matrix-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-filter="vlan20">VLAN 20 (Colab)</button>
+                    <button onclick="filterMatrix('vlan30')" class="matrix-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-filter="vlan30">VLAN 30 (DMZ)</button>
+                    <button onclick="filterMatrix('vlan40')" class="matrix-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-filter="vlan40">VLAN 40 (IoT)</button>
+                </div>
+            </div>
+
+            <!-- Tabela Zero Trust -->
+            <div class="bg-cyber-panel cyber-border rounded-xl overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-900/90 border-b border-slate-800 font-mono text-xs uppercase text-slate-400">
+                                <th class="py-3.5 px-4">Segmento / Gateway HA</th>
+                                <th class="py-3.5 px-4">DHCP &amp; IPs Fixos / MAC</th>
+                                <th class="py-3.5 px-4">Internet (WAN / NAT)</th>
+                                <th class="py-3.5 px-4">DMZ (.30.60) &amp; AD (.10.50)</th>
+                                <th class="py-3.5 px-4">AWS SSH (22) &amp; Zabbix (10050)</th>
+                                <th class="py-3.5 px-4">AWS IoT (TCP 8080)</th>
+                                <th class="py-3.5 px-4">Políticas FGT</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-800/80 font-mono text-xs">
+                            <!-- VLAN 10 -->
+                            <tr class="matrix-row hover:bg-slate-900/40 transition" data-vlan="vlan10">
+                                <td class="py-4 px-4">
+                                    <div class="font-bold text-cyan-400">VLAN 10 — TI, AD &amp; NOC</div>
+                                    <div class="text-slate-400 text-[11px]">192.168.10.0/24 (GW: .10.1)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">.100–.200 (DNS .10.50)</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">AD Estático: .10.50 | MAC: PVE .100, Zbx .101, TI .102</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="text-emerald-400 font-semibold">PERMITIDO (Policy 4)</span>
+                                    <div class="text-[10px] text-slate-400">NAT + SSL Insp + DNS Filter (error-allow)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="text-emerald-400 font-semibold">Web (Pol 31) + SSH DMZ (Pol 32)</span>
+                                    <div class="text-[10px] text-slate-400">Acesso AD (Pol 10) • SSH exclusivo TI</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">EXCLUSIVO (ALLOW)</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">SSH .10.0/24 | Zbx .10.101/32</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">BLOQUEADO NO AWS SG</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">Defesa em Profundidade</div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-300">ID 4, 10, 11, 13, 31, 32</td>
+                            </tr>
+
+                            <!-- VLAN 20 -->
+                            <tr class="matrix-row hover:bg-slate-900/40 transition" data-vlan="vlan20">
+                                <td class="py-4 px-4">
+                                    <div class="font-bold text-sky-400">VLAN 20 — Colaboradores</div>
+                                    <div class="text-slate-400 text-[11px]">192.168.20.0/24 (GW: .20.1)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">.100–.200 (DNS .10.50)</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">Reserva MAC: Colab .20.101</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="text-amber-300 font-semibold">CAPTIVE PORTAL AD</span>
+                                    <div class="text-[10px] text-slate-400">Grupo_Colab_Fortigate + Pol 4</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="text-emerald-400 font-semibold">Nginx Web (Pol 31) &amp; AD (Pol 10)</span>
+                                    <div class="text-[10px] text-rose-400">Exempt portal p/ AD | SSH DMZ BLOQUEADO</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">BLOQUEADO</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">BLOQUEADO NO AWS SG</span>
+                                </td>
+                                <td class="py-4 px-4 text-slate-300">ID 4, 10, 14, 31</td>
+                            </tr>
+
+                            <!-- VLAN 30 -->
+                            <tr class="matrix-row hover:bg-slate-900/40 transition" data-vlan="vlan30">
+                                <td class="py-4 px-4">
+                                    <div class="font-bold text-violet-400">VLAN 30 — Rede DMZ</div>
+                                    <div class="text-slate-400 text-[11px]">192.168.30.0/24 (GW: .30.1)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30">DHCP DESATIVADO</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">Nginx Estático .30.60 (DNS 8.8.8.8/1.1.1.1)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="text-emerald-400 font-semibold">PERMITIDO (Pol 4) + VIP :80</span>
+                                    <div class="text-[10px] text-slate-400">Publicado via VIP_Nginx_DMZ (Pol 30)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="text-violet-300 font-semibold">HOST NGINX WEB</span>
+                                    <div class="text-[10px] text-rose-400">Acesso ao AD BLOQUEADO (fora da Pol 10)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">BLOQUEADO</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">BLOQUEADO NO AWS SG</span>
+                                </td>
+                                <td class="py-4 px-4 text-slate-300">ID 4, 30, 31, 32</td>
+                            </tr>
+
+                            <!-- VLAN 40 -->
+                            <tr class="matrix-row hover:bg-slate-900/40 transition" data-vlan="vlan40">
+                                <td class="py-4 px-4">
+                                    <div class="font-bold text-emerald-400">VLAN 40 — Rede IoT / OT</div>
+                                    <div class="text-slate-400 text-[11px]">192.168.40.0/24 (GW: .40.1)</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">.100–.200</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">Reserva MAC: VM-IoT .40.102</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/20 text-rose-300 border border-rose-500/40 font-bold">BLOQUEIO TOTAL WAN</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">Ausente na Policy ID 4</div>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">ISOLADO (Implicit Deny)</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-rose-500/10 text-rose-400 border border-rose-500/30">BLOQUEADO (FGT + SG)</span>
+                                </td>
+                                <td class="py-4 px-4">
+                                    <span class="px-2 py-1 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-bold">EXCLUSIVO TELEMETRIA</span>
+                                    <div class="text-[10px] text-slate-400 mt-1">Pol 12 + AWS SG .40.0/24</div>
+                                </td>
+                                <td class="py-4 px-4 text-slate-300">ID 12, ID 13</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- SIMULADOR DE PACOTES ZERO TRUST -->
+            <div id="simulador-zt" class="bg-cyber-panel cyber-border rounded-xl p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <i data-lucide="cpu" class="w-5 h-5 text-cyan-400"></i>
+                        <h3 class="font-display text-lg font-bold text-white">Simulador de Inspeção de Pacotes (FortiGate HA + AWS SG)</h3>
+                    </div>
+                    <span class="text-xs font-mono text-slate-400">Validação interativa das políticas em produção</span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 font-mono text-xs">
+                    <div>
+                        <label class="block text-slate-400 mb-1.5">1. Origem (Source)</label>
+                        <select id="sim-src" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-slate-100 focus:border-cyan-400 outline-none">
+                            <option value="VLAN_10_TI">VLAN 10 - Depto TI (192.168.10.102)</option>
+                            <option value="VLAN_10_ZABBIX">VLAN 10 - Zabbix Server (192.168.10.101)</option>
+                            <option value="VLAN_20_Colab">VLAN 20 - Colaboradores (192.168.20.101)</option>
+                            <option value="VLAN_30_DMZ">VLAN 30 - Nginx DMZ (192.168.30.60)</option>
+                            <option value="VLAN_40_IoT" selected>VLAN 40 - Rede IoT/OT (192.168.40.102)</option>
+                            <option value="WAN_EXT">WAN Externa (lan2 → VIP)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1.5">2. Destino (Destination)</label>
+                        <select id="sim-dst" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-slate-100 focus:border-cyan-400 outline-none">
+                            <option value="AWS_EC2" selected>Servidor AWS EC2 (10.0.1.10)</option>
+                            <option value="DMZ_WEB">Nginx DMZ (192.168.30.60)</option>
+                            <option value="AD_SERVER">Windows Server AD (192.168.10.50)</option>
+                            <option value="INTERNET">Internet Pública (8.8.8.8 / WAN)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-slate-400 mb-1.5">3. Serviço / Porta</label>
+                        <select id="sim-port" class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2.5 text-slate-100 focus:border-cyan-400 outline-none">
+                            <option value="8080" selected>TCP 8080 (Coletor Telemetria IoT)</option>
+                            <option value="80">TCP 80/443 (Web HTTP/HTTPS)</option>
+                            <option value="22">TCP 22 (Gerência SSH)</option>
+                            <option value="10050">TCP 10050 (Zabbix Agent 2)</option>
+                            <option value="389">TCP/UDP 389 &amp; 53 (LDAP / DNS AD)</option>
+                            <option value="ICMP">ICMP (Ping Diagnóstico)</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button onclick="runPacketSimulation()" class="w-full py-2.5 px-4 rounded-lg bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold transition flex items-center justify-center gap-2">
+                            <i data-lucide="play" class="w-4 h-4"></i>
+                            Testar Pacote
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Output Box -->
+                <div id="sim-result" class="mt-4 p-4 rounded-lg bg-slate-950 border border-emerald-500/40 font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div class="space-y-1">
+                        <div class="text-emerald-400 font-bold flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-emerald-500/20 rounded">ACTION: ACCEPT</span>
+                            <span>Fluxo exclusivo de telemetria IoT encapsulado no túnel IPsec (vpn-aws-iot).</span>
+                        </div>
+                        <div class="text-slate-400">
+                            Regra Aplicada: <strong class="text-slate-200">Policy ID 12 (IoT_para_AWS_Telemetria) + AWS SG sg_servidor_tcc (TCP 8080 exclusivo 192.168.40.0/24)</strong>
+                        </div>
+                    </div>
+                    <span class="text-[11px] text-cyan-400 whitespace-nowrap">Verificado: Zero Trust OK</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. SEÇÃO 04 — EXPLORADOR DE CÓDIGO IaC & CONFIGURAÇÃO (5 ABAS) -->
+        <section id="codigo-iac" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-cyan-400">04 // Infrastructure as Code &amp; NGFW Config</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Artefatos Técnicos (HA FGCP, DHCP/LDAP, Policies, AWS &amp; Cisco)</h2>
+                </div>
+                <div class="flex flex-wrap gap-2 mt-3 md:mt-0 font-mono text-xs">
+                    <button onclick="switchCodeTab('fg-vpn')" class="code-tab-btn px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-semibold" data-tab="fg-vpn">1. HA FGCP &amp; VLANs (.1)</button>
+                    <button onclick="switchCodeTab('fg-dhcp')" class="code-tab-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-tab="fg-dhcp">2. DHCP (MAC), LDAP (.10.50) &amp; VIP (.30.60)</button>
+                    <button onclick="switchCodeTab('fg-pol')" class="code-tab-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-tab="fg-pol">3. Firewall Policies (4 a 32)</button>
+                    <button onclick="switchCodeTab('tf-ec2')" class="code-tab-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-tab="tf-ec2">4. AWS ec2.tf (SG, StrongSwan &amp; Zabbix)</button>
+                    <button onclick="switchCodeTab('tf-mon')" class="code-tab-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700" data-tab="tf-mon">5. AWS monitoring.tf &amp; Switch Cisco</button>
+                </div>
+            </div>
+
+            <div class="bg-slate-950 cyber-border rounded-xl overflow-hidden font-mono text-xs">
+                <div class="bg-slate-900 px-4 py-2.5 border-b border-slate-800 flex items-center justify-between">
+                    <div class="flex items-center space-x-2">
+                        <span class="w-3 h-3 rounded-full bg-rose-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-amber-500"></span>
+                        <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+                        <span id="code-filename" class="ml-2 text-slate-300 font-semibold">fortigate/cluster-ha-vlans-ipsec.conf</span>
+                    </div>
+                    <span class="text-[11px] text-slate-400">Produção Homologada • FortiOS v7.4.12</span>
+                </div>
+
+                <!-- TAB 1: HA FGCP & VLANs (.1) -->
+                <pre id="tab-fg-vpn" class="code-content p-5 overflow-x-auto text-slate-300 leading-relaxed max-h-96"><code># 1. Alta Disponibilidade FGCP Active-Passive (Contexto Global)
+config global
+    config system ha
+        set group-id 10
+        set group-name "Cluster_Netryon"
+        set mode a-p
+        set hbdev "lan3" 50
+        set session-pickup enable
+        set override disable
+        set monitor "lan1" "lan2"
+    end
+end
+# Membros sincronizados (in-sync):
+# Primary:   FGT-VDOM-FILIAL-SENAI (FGT40FTK20060256)
+# Secondary: FGT-VDOM-MTZ-SENAI    (FGT40FTK20007038)
+
+# 2. Subinterfaces VLAN 802.1Q com Gateways Unificados (.1) — VDOM NEOXGATE
+config system interface
+    edit "VLAN_10_TI"
+        set vdom "NEOXGATE"
+        set ip 192.168.10.1 255.255.255.0
+        set allowaccess ping https ssh snmp
+        set interface "lan1"
+        set vlanid 10
+    next
+    edit "VLAN_20_Colab"
+        set vdom "NEOXGATE"
+        set ip 192.168.20.1 255.255.255.0
+        set allowaccess ping https http
+        set security-mode captive-portal
+        set security-groups "Grupo_Colab_Fortigate"
+        set interface "lan1"
+        set vlanid 20
+    next
+    edit "VLAN_30_DMZ"
+        set vdom "NEOXGATE"
+        set ip 192.168.30.1 255.255.255.0
+        set allowaccess ping
+        set interface "lan1"
+        set vlanid 30
+    next
+    edit "VLAN_40_IoT"
+        set vdom "NEOXGATE"
+        set ip 192.168.40.1 255.255.255.0
+        set allowaccess ping
+        set interface "lan1"
+        set vlanid 40
+    next
+end
+
+# 3. Túnel IPsec IKEv2 Phase 1 (VDOM NEOXGATE)
+config vpn ipsec phase1-interface
+    edit "vpn-aws-ec2"
+        set interface "lan2"
+        set ike-version 2
+        set peertype any
+        set net-device disable
+        set proposal aes256-sha256
+        set dhgrp 14
+        set remote-gw &lt;IP_PUBLICO_DINAMICO_AWS&gt;
+    next
+end</code></pre>
+
+                <!-- TAB 2: DHCP (MAC), LDAP (.10.50) & VIP (.30.60) -->
+                <pre id="tab-fg-dhcp" class="code-content hidden p-5 overflow-x-auto text-slate-300 leading-relaxed max-h-96"><code># 1. Servidores DHCP (Pools .100-.200, DNS .10.50, Reservas MAC reais)
+# AD (192.168.10.50) e Nginx DMZ (192.168.30.60) configurados estaticamente nas VMs
+config system dhcp server
+    edit 10
+        set domain "netryon.local"
+        set default-gateway 192.168.10.1
+        set netmask 255.255.255.0
+        set interface "VLAN_10_TI"
+        set dns-server1 192.168.10.50
+        set dns-server2 8.8.8.8
+        config ip-range
+            edit 1
+                set start-ip 192.168.10.100
+                set end-ip 192.168.10.200
+            next
+        end
+        config reserved-address
+            edit 2
+                set ip 192.168.10.102
+                set mac bc:24:11:2d:92:14
+                set description "VM_TI"
+            next
+            edit 3
+                set ip 192.168.10.101
+                set mac bc:24:11:8a:40:5f
+                set description "VM_OBSERVABILIDADE"
+            next
+            edit 4
+                set ip 192.168.10.100
+                set mac e8:cf:83:97:9a:5a
+                set description "Proxmox_Host"
+            next
+        end
+    next
+    edit 20
+        set domain "netryon.local"
+        set default-gateway 192.168.20.1
+        set netmask 255.255.255.0
+        set interface "VLAN_20_Colab"
+        set dns-server1 192.168.10.50
+        set dns-server2 8.8.8.8
+        config reserved-address
+            edit 1
+                set ip 192.168.20.101
+                set mac bc:24:11:76:69:39
+                set description "VM_COLABORADORES"
+            next
+        end
+    next
+    edit 40
+        set default-gateway 192.168.40.1
+        set netmask 255.255.255.0
+        set interface "VLAN_40_IoT"
+        set dns-server1 8.8.8.8
+        set dns-server2 1.1.1.1
+        config reserved-address
+            edit 1
+                set ip 192.168.40.102
+                set mac bc:24:11:96:74:6d
+                set description "VM_IoT"
+            next
+        end
+    next
+end
+
+# 2. Integração Active Directory via LDAP (192.168.10.50) e Grupos
+config user ldap
+    edit "AD_Netryon"
+        set server "192.168.10.50"
+        set cnid "sAMAccountName"
+        set dn "DC=netryon,DC=local"
+        set type regular
+        set username "fortigate_ldap@netryon.local"
+    next
+end
+
+config user group
+    edit "Grupo_TI_Fortigate"
+        set member "AD_Netryon"
+        config match
+            edit 1
+                set server-name "AD_Netryon"
+                set group-name "CN=TI_Admins,CN=Users,DC=netryon,DC=local"
+            next
+        end
+    next
+    edit "Grupo_Colab_Fortigate"
+        set member "AD_Netryon"
+        config match
+            edit 1
+                set server-name "AD_Netryon"
+                set group-name "CN=Colaboradores_Gerais,CN=Users,DC=netryon,DC=local"
+            next
+        end
+    next
+end
+
+# 3. Publicação do Servidor Web Nginx na DMZ via DNAT (192.168.30.60:80)
+config firewall vip
+    edit "VIP_Nginx_DMZ"
+        set mappedip "192.168.30.60"
+        set extintf "lan2"
+        set portforward enable
+        set extport 80
+        set mappedport 80
+    next
+end</code></pre>
+
+                <!-- TAB 3: Firewall Policies (4 a 32) -->
+                <pre id="tab-fg-pol" class="code-content hidden p-5 overflow-x-auto text-slate-300 leading-relaxed max-h-96"><code>config firewall policy
+    edit 4
+        set name "Internet_TI_Colab_DMZ"
+        set srcintf "VLAN_10_TI" "VLAN_20_Colab" "VLAN_30_DMZ"
+        set dstintf "lan2"
+        set action accept
+        set srcaddr "VLAN10_TI" "VLAN20_Colaboradores" "VLAN30_DMZ"
+        set dstaddr "all"
+        set service "HTTP" "HTTPS" "DNS" "PING" "NTP"
+        set utm-status enable
+        set ssl-ssh-profile "certificate-inspection"
+        set dnsfilter-profile "default"
+        set logtraffic all
+        set nat enable
+        # VLAN_40_IoT ausente propositalmente (bloqueio total de saída WAN)
+    next
+    edit 10
+        set name "Acesso_AD_Interno"
+        set srcintf "VLAN_20_Colab" "VLAN_10_TI"
+        set dstintf "VLAN_10_TI"
+        set action accept
+        set srcaddr "VLAN20_Colaboradores" "VLAN10_TI"
+        set dstaddr "Servidor_AD_Fixo"
+        set service "Windows AD" "PING" "NTP"
+        set logtraffic all
+        set captive-portal-exempt enable
+        # Servidor_AD_Fixo = 192.168.10.50/32 | DMZ e IoT bloqueadas do AD
+    next
+    edit 11
+        set name "TI_para_AWS_Admin"
+        set srcintf "VLAN_10_TI"
+        set dstintf "vpn-aws-ec2"
+        set action accept
+        set srcaddr "VLAN10_TI"
+        set dstaddr "Rede_AWS_VPC"
+        set service "SSH" "PING" "Zabbix_10050"
+        set logtraffic all
+    next
+    edit 12
+        set name "IoT_para_AWS_Telemetria"
+        set srcintf "VLAN_40_IoT"
+        set dstintf "vpn-aws-ec2"
+        set action accept
+        set srcaddr "VLAN40_IoT"
+        set dstaddr "Rede_AWS_VPC"
+        set service "PING" "TCP_8080_IoT"
+        set logtraffic all
+    next
+    edit 30
+        set name "Internet_para_Nginx_DMZ"
+        set srcintf "lan2"
+        set dstintf "VLAN_30_DMZ"
+        set action accept
+        set srcaddr "all"
+        set dstaddr "VIP_Nginx_DMZ"
+        set service "HTTP"
+        set utm-status enable
+        set ssl-ssh-profile "certificate-inspection"
+        set logtraffic all
+    next
+    edit 31
+        set name "LAN_para_DMZ_Nginx"
+        set srcintf "VLAN_10_TI" "VLAN_20_Colab"
+        set dstintf "VLAN_30_DMZ"
+        set action accept
+        set srcaddr "VLAN10_TI" "VLAN20_Colaboradores"
+        set dstaddr "VLAN30_DMZ"
+        set service "HTTP" "HTTPS" "PING"
+        set logtraffic all
+    next
+    edit 32
+        set name "SSH_TI_para_DMZ"
+        set srcintf "VLAN_10_TI"
+        set dstintf "VLAN_30_DMZ"
+        set action accept
+        set srcaddr "VLAN10_TI"
+        set dstaddr "VLAN30_DMZ"
+        set schedule "always"
+        set service "SSH"
+        set logtraffic all
+        set nat disable
+    next
+end</code></pre>
+
+                <!-- TAB 4: AWS ec2.tf (SG, StrongSwan & Zabbix) -->
+                <pre id="tab-tf-ec2" class="code-content hidden p-5 overflow-x-auto text-slate-300 leading-relaxed max-h-96"><code># Security Group Zero Trust — Defesa em Profundidade na AWS (ec2.tf)
+resource "aws_security_group" "server_sg" {
+  name        = "sg_servidor_tcc"
+  description = "Regras Zero Trust, VPN IPsec e Zabbix Agent 2"
+  vpc_id      = aws_vpc.main.id
+
+  ingress { # SSH exclusivo VLAN 10 (TI)
+    from_port   = 22
+    to_port     = 22
+    protocol    = "tcp"
+    cidr_blocks = ["192.168.10.0/24"]
+  }
+  ingress { # Coletor Python IoT exclusivo VLAN 40 (IoT)
+    from_port   = 8080
+    to_port     = 8080
+    protocol    = "tcp"
+    cidr_blocks = ["192.168.40.0/24"]
+  }
+  ingress { # Zabbix Agent 2 exclusivo Zabbix Server (192.168.10.101/32)
+    from_port   = 10050
+    to_port     = 10050
+    protocol    = "tcp"
+    cidr_blocks = ["192.168.10.101/32"]
+  }
+  # + ICMP (4 VLANs) + UDP 500/4500 e IP 50 (ESP) para IPsec
+}
+
+resource "aws_instance" "servidor_aws" {
+  ami                    = data.aws_ami.ubuntu.id # Ubuntu 22.04 LTS
+  instance_type          = "t3.micro"
+  subnet_id              = aws_subnet.subnet_aws.id
+  private_ip             = "10.0.1.10"
+  source_dest_check      = false
+  iam_instance_profile   = "LabInstanceProfile"
+  key_name               = "vockey"
+  vpc_security_group_ids = [aws_security_group.server_sg.id]
+}
+
+# StrongSwan IKEv2 (/etc/ipsec.conf) + Systemd iot-dashboard (:8080) + Zabbix Agent 2
+# conn tcc-vpn: keyexchange=ikev2 | ike=aes256-sha256-modp2048! | esp=aes256-sha256-modp2048!
+# Zabbix Agent 2 (/etc/zabbix/zabbix_agent2.conf):
+#   Server=192.168.10.101 | Hostname=aws
+#   UserParameter=ipsec.tunnel.status,sudo ipsec statusall | grep -c ESTABLISHED</code></pre>
+
+                <!-- TAB 5: AWS monitoring.tf & Switch Cisco -->
+                <pre id="tab-tf-mon" class="code-content hidden p-5 overflow-x-auto text-slate-300 leading-relaxed max-h-96"><code># 1. AWS CloudWatch Dashboard & Alarmes (monitoring.tf)
+resource "aws_cloudwatch_dashboard" "vpn_dashboard" {
+  dashboard_name = "TCC-Netryon-AWS-VPN"
+  # Métrica customizada publicada a cada 30s pelo vpn_monitor.sh:
+  # Namespace: "TCC/VPN" | Metric: "TunnelStatus" (1 = UP, 0 = DOWN)
+}
+
+resource "aws_cloudwatch_metric_alarm" "saude_gateway" {
+  alarm_name          = "Saude-Gateway-VPN-AWS"
+  namespace           = "AWS/EC2"
+  metric_name         = "StatusCheckFailed"
+  threshold           = 1
+}
+
+resource "aws_cloudwatch_metric_alarm" "status_tunel" {
+  alarm_name          = "Status-Tunel-IPsec-AWS"
+  namespace           = "TCC/VPN"
+  metric_name         = "TunnelStatus"
+  comparison_operator = "LessThanThreshold"
+  threshold           = 1
+}
+# Nota Arquitetural (vpn.tf): VGW/CGW nativos bloqueados por SCP no AWS Academy;
+# por isso o StrongSwan IKEv2 na EC2 assume o papel de Gateway VPN com custo zero.
+
+# 2. Switch Cisco Catalyst WS-C2960S-24TD-L (SW-MATRIZ-HF)
+# Trunks 802.1Q (Gi1/0/1 -> FGT-MTZ, Gi1/0/2 -> FGT-FILIAL, Gi1/0/3 -> Proxmox)
+interface GigabitEthernet1/0/3
+ switchport mode trunk
+ switchport trunk native vlan 10
+ switchport trunk allowed vlan 10,20,30,40
+!
+# Hardening: Portas ociosas (Gi1/0/12-24, Te1/0/1-2) isoladas na VLAN 999
+vlan 999
+ name PORTAS_DESABILITADAS</code></pre>
+            </div>
+        </section>
+
+        <!-- 7. SEÇÃO 05 — SERVIÇOS CORPORATIVOS ATIVOS & OBSERVABILIDADE HÍBRIDA -->
+        <section id="servicos-ativos" class="space-y-6">
+            <div class="flex flex-col md:flex-row md:items-end justify-between border-b border-slate-800 pb-4">
+                <div>
+                    <span class="text-xs font-mono uppercase tracking-widest text-emerald-400">05 // Identity, Virtualization &amp; Telemetry</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-white mt-1">Serviços Corporativos Ativos &amp; Observabilidade Híbrida</h2>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-mono text-xs mt-2 md:mt-0">
+                    On-Premises + AWS Cloud Integrados
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Card 1: Active Directory, Captive Portal, DMZ & Switch Hardening -->
+                <div class="bg-cyber-panel border border-emerald-500/30 rounded-xl p-6 relative overflow-hidden">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400">
+                                <i data-lucide="users" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">Identidade &amp; Perímetro</span>
+                                <h3 class="font-display text-xl font-bold text-white mt-1">Active Directory, Captive Portal, DMZ &amp; Switch</h3>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs text-slate-400">IAM &amp; L2/L3</span>
+                    </div>
+
+                    <ul class="mt-5 space-y-2.5 text-xs font-mono text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Domínio <code>netryon.local</code> (AD Estático 192.168.10.50):</strong> DNS local com forwarder <code>8.8.8.8/1.1.1.1</code> e bind LDAP <code>AD_Netryon</code> via conta <code>fortigate_ldap@netryon.local</code>.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Captive Portal na VLAN 20 (<code>Grupo_Colab_Fortigate</code>):</strong> Login obrigatório no navegador com <code>Policy 10</code> isenta de portal (<code>captive-portal-exempt</code>) para autenticação no AD.</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Nginx DMZ Estático (192.168.30.60):</strong> Sem DHCP, DNS público puro (<code>8.8.8.8/1.1.1.1</code>), isolado do AD, publicado via <code>VIP :80</code> e gerenciado por SSH exclusivo da VLAN 10 (<code>Policy 32</code>).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Switch Cisco Catalyst WS-C2960S-24TD-L (<code>SW-MATRIZ-HF</code>):</strong> Trunks 802.1Q (<code>Gi1/0/1-3</code>), <code>VLAN 999</code> de hardening para portas ociosas e banner legal de acesso restrito.</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Proxmox VE, Zabbix/Grafana & Amazon CloudWatch -->
+                <div class="bg-cyber-panel border border-cyan-500/30 rounded-xl p-6 relative overflow-hidden">
+                    <div class="flex items-start justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                                <i data-lucide="activity" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <span class="text-[11px] font-mono uppercase px-2 py-0.5 rounded bg-cyan-500/20 text-cyan-300">Virtualização &amp; Observabilidade</span>
+                                <h3 class="font-display text-xl font-bold text-white mt-1">Proxmox VE, Zabbix/Grafana &amp; CloudWatch</h3>
+                            </div>
+                        </div>
+                        <span class="font-mono text-xs text-slate-400">NOC / SOC</span>
+                    </div>
+
+                    <ul class="mt-5 space-y-2.5 text-xs font-mono text-slate-300">
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Hypervisor Proxmox VE 9.2.2 (192.168.10.100):</strong> MAC reservado <code>e8:cf:83:97:9a:5a</code> em bridge <code>vmbr0</code> <em>VLAN-aware</em> (VLAN 10 nativa; VLANs 20, 30 e 40 tagueadas).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Observabilidade NOC (192.168.10.101):</strong> Zabbix 7.0 + Grafana (<code>:3000</code>) coletando SNMP dos FortiGates, agentes locais (incluindo <code>ServerWeb .30.60</code>) e <strong>Zabbix Agent 2 na EC2 AWS</strong> (<code>10.0.1.10:10050</code> com <code>UserParameter ipsec.tunnel.status</code>).</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyan-400 shrink-0 mt-0.5"></i>
+                            <span><strong>Observabilidade Cloud (<code>monitoring.tf</code>):</strong> Dashboard <code>TCC-Netryon-AWS-VPN</code> no CloudWatch, script <code>vpn_monitor.sh</code> publicando <code>TunnelStatus</code> a cada 30s, alarmes <code>Saude-Gateway-VPN-AWS</code> / <code>Status-Tunel-IPsec-AWS</code> e <strong>VPC Flow Logs em S3</strong> (ACCEPT/REJECT).</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 8. FOOTER -->
+    <footer class="border-t border-slate-800/80 bg-cyber-bg py-8 mt-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-mono text-slate-400">
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+                <span class="text-slate-200 font-bold">NETRYON CTI OT</span>
+                <span>— TCC de Infraestrutura Híbrida &amp; Cibersegurança</span>
+            </div>
+            <div>
+                SENAI "Paulo Antonio Skaf" • Cluster HA FortiGate 40F + Cisco 2960S + Proxmox VE + AD + Zabbix/Grafana + AWS Terraform IaC • 2026
+            </div>
+        </div>
+    </footer>
+
+    <!-- INTERACTIVE SCRIPTS -->
+    <script>
+        'use strict';
+
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Live Clock (Brasília BRT / -03)
+        function updateClock() {
+            const now = new Date();
+            const brt = now.toLocaleTimeString('pt-BR', {
+                timeZone: 'America/Sao_Paulo',
+                hour12: false
+            });
+            const el = document.getElementById('live-clock');
+            if (el) el.textContent = brt + ' BRT';
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+
+        // Subtle Latency Fluctuation (~118-124 ms)
+        setInterval(() => {
+            const base = 121;
+            const jitter = Math.floor(Math.random() * 7) - 3; // 118..124
+            const el = document.getElementById('latency-val');
+            if (el && !el.classList.contains('rekeying')) {
+                el.textContent = (base + jitter) + ' ms';
+            }
+        }, 2500);
+
+        // Failover Cluster FGCP Simulation (FILIAL <-> MTZ)
+        let activeNode = 'FILIAL';
+        let failoverBusy = false;
+
+        function simulateFailover() {
+            if (failoverBusy) return;
+            failoverBusy = true;
+
+            const badge = document.getElementById('ha-badge');
+            const log = document.getElementById('failover-log');
+            const latency = document.getElementById('latency-val');
+            const count = document.getElementById('tunnel-count');
+            const btn = document.getElementById('failover-btn');
+
+            const fromLabel = activeNode === 'FILIAL'
+                ? 'FGT-VDOM-FILIAL-SENAI (FGT40FTK20060256)'
+                : 'FGT-VDOM-MTZ-SENAI (FGT40FTK20007038)';
+            const nextNode = activeNode === 'FILIAL' ? 'MTZ' : 'FILIAL';
+            const toLabel = nextNode === 'MTZ'
+                ? 'FGT-VDOM-MTZ-SENAI (FGT40FTK20007038)'
+                : 'FGT-VDOM-FILIAL-SENAI (FGT40FTK20060256)';
+
+            btn.disabled = true;
+            latency.classList.add('rekeying');
+            badge.className = 'px-2 py-0.5 text-[11px] font-mono rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+            badge.textContent = 'FGCP: FAILOVER SYNC...';
+            count.textContent = 'SYNCING';
+            latency.textContent = 'HB lan3';
+            log.textContent = `Queda simulada em ${fromLabel}... FGCP promovendo ${toLabel} mantendo gateways .1 e sessões.`;
+
+            setTimeout(() => {
+                activeNode = nextNode;
+                badge.className = activeNode === 'FILIAL'
+                    ? 'px-2 py-0.5 text-[11px] font-mono rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                    : 'px-2 py-0.5 text-[11px] font-mono rounded bg-cyan-500/20 text-cyan-300 border border-cyan-500/40';
+                badge.textContent = activeNode === 'FILIAL'
+                    ? 'FGCP: FGT-FILIAL (PRIMARY)'
+                    : 'FGCP: FGT-MTZ (PRIMARY)';
+                count.textContent = '4/4 UP';
+                latency.classList.remove('rekeying');
+                latency.textContent = '122 ms';
+                log.textContent = `Failover concluído! Nó ativo: ${toLabel} • Session-Pickup ON • Túnel 4/4 UP • GUI: https://192.168.10.1`;
+                btn.disabled = false;
+                failoverBusy = false;
+            }, 2200);
+        }
+
+        // Filter Zero Trust Matrix
+        function filterMatrix(filter) {
+            const rows = document.querySelectorAll('.matrix-row');
+            const btns = document.querySelectorAll('.matrix-btn');
+
+            btns.forEach(btn => {
+                if (btn.dataset.filter === filter) {
+                    btn.className = 'matrix-btn px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-semibold';
+                } else {
+                    btn.className = 'matrix-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700';
+                }
+            });
+
+            rows.forEach(row => {
+                row.style.display = (filter === 'all' || row.dataset.vlan === filter) ? '' : 'none';
+            });
+        }
+
+        // Zero Trust Packet Simulator Logic
+        function runPacketSimulation() {
+            const src = document.getElementById('sim-src').value;
+            const dst = document.getElementById('sim-dst').value;
+            const port = document.getElementById('sim-port').value;
+            const res = document.getElementById('sim-result');
+
+            let allowed = false;
+            let rule = '';
+            let detail = '';
+
+            if (src === 'WAN_EXT') {
+                if (dst === 'DMZ_WEB' && port === '80') {
+                    allowed = true;
+                    rule = 'Policy ID 30 (Internet_para_Nginx_DMZ) + VIP_Nginx_DMZ (lan2:80 → 192.168.30.60:80)';
+                    detail = 'Tráfego externo redirecionado via DNAT/VIP exclusivamente para o Nginx na DMZ.';
+                } else {
+                    allowed = false;
+                    rule = 'Implicit Deny na Borda WAN (lan2)';
+                    detail = 'A borda WAN bloqueia conexões externas diretas para a LAN, AD ou portas não mapeadas no VIP.';
+                }
+            } else if (dst === 'AD_SERVER') {
+                if (src === 'VLAN_30_DMZ' || src === 'VLAN_40_IoT') {
+                    allowed = false;
+                    rule = 'Implicit Deny (Isolamento: apenas VLAN 10 e 20 estão na Policy ID 10)';
+                    detail = 'DMZ e IoT são bloqueadas de alcançar o Windows Server AD (192.168.10.50).';
+                } else if (port === '389' || port === 'ICMP') {
+                    allowed = true;
+                    rule = 'Policy ID 10 (Acesso_AD_Interno → 192.168.10.50 | Windows AD / PING / NTP | captive-portal-exempt)';
+                    detail = 'Autenticação de domínio (LDAP/DNS netryon.local) e diagnóstico autorizados para VLAN 10 e VLAN 20.';
+                } else {
+                    allowed = false;
+                    rule = 'Bloqueado pela Policy ID 10 (Restrita a Windows AD, PING e NTP)';
+                    detail = 'Serviço não autorizado em direção ao Controlador de Domínio 192.168.10.50.';
+                }
+            } else if (dst === 'DMZ_WEB') {
+                if (src === 'VLAN_40_IoT') {
+                    allowed = false;
+                    rule = 'Implicit Deny (Isolamento Estrito da VLAN 40 IoT)';
+                    detail = 'A rede IoT é isolada lateralmente e não possui rota/política para a DMZ.';
+                } else if (port === '22') {
+                    if (src === 'VLAN_10_TI' || src === 'VLAN_10_ZABBIX') {
+                        allowed = true;
+                        rule = 'Policy ID 32 (SSH_TI_para_DMZ: VLAN_10_TI → VLAN30_DMZ, TCP 22, nat disable)';
+                        detail = 'Gerência SSH na DMZ (192.168.30.60) autorizada exclusivamente para a VLAN 10 (TI).';
+                    } else {
+                        allowed = false;
+                        rule = 'Implicit Deny (SSH na DMZ exclusivo da VLAN 10 na Policy ID 32)';
+                        detail = 'Colaboradores não possuem permissão de administração SSH no servidor Nginx.';
+                    }
+                } else if (port === '80' || port === 'ICMP') {
+                    allowed = true;
+                    rule = 'Policy ID 31 (LAN_para_DMZ_Nginx → HTTP/HTTPS/PING)';
+                    detail = 'Acesso web interno autorizado para o Nginx DMZ (192.168.30.60).';
+                } else if (port === '10050') {
+                    if (src === 'VLAN_10_ZABBIX') {
+                        allowed = true;
+                        rule = 'Coleta NOC (Zabbix Server 192.168.10.101 → ServerWeb 192.168.30.60:10050)';
+                        detail = 'Monitoramento Zabbix Agent 2 autorizado exclusivamente a partir do servidor de observabilidade.';
+                    } else {
+                        allowed = false;
+                        rule = 'Implicit Deny (Porta 10050 restrita ao Zabbix Server 192.168.10.101)';
+                        detail = 'Apenas o servidor de monitoramento pode consultar agentes Zabbix.';
+                    }
+                } else {
+                    allowed = false;
+                    rule = 'Implicit Deny (Serviço não autorizado para a DMZ)';
+                    detail = 'Apenas portas homologadas (HTTP/HTTPS, SSH TI e Zabbix) alcançam a VLAN 30.';
+                }
+            } else if (dst === 'AWS_EC2') {
+                if (port === '22') {
+                    if (src === 'VLAN_10_TI' || src === 'VLAN_10_ZABBIX') {
+                        allowed = true;
+                        rule = 'Policy ID 11 (TI_para_AWS_Admin) + AWS SG sg_servidor_tcc (TCP 22 exclusivo 192.168.10.0/24)';
+                        detail = 'Gerência SSH exclusiva autorizada para a VLAN 10 (TI) via túnel IPsec.';
+                    } else {
+                        allowed = false;
+                        rule = 'Bloqueado no FortiGate e/ou AWS SG sg_servidor_tcc (REJECT nos VPC Flow Logs)';
+                        detail = 'Violação Zero Trust: Apenas a VLAN 10 possui permissão de SSH na EC2 10.0.1.10.';
+                    }
+                } else if (port === '8080') {
+                    if (src === 'VLAN_40_IoT') {
+                        allowed = true;
+                        rule = 'Policy ID 12 (IoT_para_AWS_Telemetria) + AWS SG sg_servidor_tcc (TCP 8080 exclusivo 192.168.40.0/24)';
+                        detail = 'Fluxo exclusivo de telemetria IoT encapsulado no túnel IPsec (vpn-aws-iot).';
+                    } else {
+                        allowed = false;
+                        rule = 'Defesa em Profundidade: Barrado pelo AWS SG sg_servidor_tcc (evento REJECT nos VPC Flow Logs)';
+                        detail = 'Na AWS, a porta TCP 8080 aceita conexões exclusivamente da sub-rede IoT (192.168.40.0/24).';
+                    }
+                } else if (port === '10050') {
+                    if (src === 'VLAN_10_ZABBIX') {
+                        allowed = true;
+                        rule = 'Policy ID 11 + AWS SG sg_servidor_tcc (TCP 10050 exclusivo 192.168.10.101/32)';
+                        detail = 'Coleta do Zabbix Agent 2 (ipsec.tunnel.status) autorizada exclusivamente para 192.168.10.101/32.';
+                    } else {
+                        allowed = false;
+                        rule = 'Bloqueado pelo AWS SG sg_servidor_tcc (TCP 10050 restrito a 192.168.10.101/32)';
+                        detail = 'Apenas o Zabbix Server (192.168.10.101) pode consultar o agente na EC2.';
+                    }
+                } else if (port === 'ICMP') {
+                    allowed = true;
+                    rule = 'Túnel IPsec + AWS SG sg_servidor_tcc (ICMP permitido para as 4 VLANs)';
+                    detail = 'Ping diagnóstico autorizado pelo túnel IPsec IKEv2 até 10.0.1.10.';
+                } else {
+                    allowed = false;
+                    rule = 'Implicit Deny (FortiGate + AWS SG sg_servidor_tcc)';
+                    detail = 'Porta não exposta no Security Group da instância EC2.';
+                }
+            } else if (dst === 'INTERNET') {
+                if (src === 'VLAN_40_IoT') {
+                    allowed = false;
+                    rule = 'BLOQUEIO TOTAL WAN (VLAN 40 ausente na Policy ID 4)';
+                    detail = 'Segurança OT: Dispositivos IoT não possuem NAT nem saída para a Internet pública.';
+                } else if (port === '80' || port === 'ICMP' || port === '389') {
+                    allowed = true;
+                    rule = 'Policy ID 4 (Internet_TI_Colab_DMZ com NAT, SSL Inspection e DNS Filter error-allow)';
+                    detail = src === 'VLAN_20_Colab'
+                        ? 'Saída liberada após autenticação obrigatória no Captive Portal AD (Grupo_Colab_Fortigate).'
+                        : 'Saída para a Internet inspecionada e autorizada pela borda FortiGate.';
+                } else {
+                    allowed = false;
+                    rule = 'Bloqueado pela Policy ID 4 (Restrita a HTTP, HTTPS, DNS, PING e NTP)';
+                    detail = 'Política restritiva de saída bloqueia portas administrativas (22, 8080, 10050) para a WAN.';
+                }
+            }
+
+            if (allowed) {
+                res.className = 'mt-4 p-4 rounded-lg bg-slate-950 border border-emerald-500/50 font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                res.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="text-emerald-400 font-bold flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-emerald-500/20 rounded">ACTION: ACCEPT</span>
+                            <span>${detail}</span>
+                        </div>
+                        <div class="text-slate-400">Regra Aplicada: <strong class="text-slate-200">${rule}</strong></div>
+                    </div>
+                    <span class="text-[11px] text-cyan-400 whitespace-nowrap">Verificado: Zero Trust OK</span>
+                `;
+            } else {
+                res.className = 'mt-4 p-4 rounded-lg bg-slate-950 border border-rose-500/50 font-mono text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+                res.innerHTML = `
+                    <div class="space-y-1">
+                        <div class="text-rose-400 font-bold flex items-center gap-2">
+                            <span class="px-2 py-0.5 bg-rose-500/20 rounded">ACTION: DENY / DROP</span>
+                            <span>${detail}</span>
+                        </div>
+                        <div class="text-slate-400">Barreira de Segurança: <strong class="text-slate-200">${rule}</strong></div>
+                    </div>
+                    <span class="text-[11px] text-rose-400 whitespace-nowrap">Proteção Zero Trust Ativa</span>
+                `;
+            }
+        }
+
+        // Switch Code Tabs (5 Abas)
+        function switchCodeTab(tab) {
+            const contents = {
+                'fg-vpn':  { id: 'tab-fg-vpn',  name: 'fortigate/cluster-ha-vlans-ipsec.conf' },
+                'fg-dhcp': { id: 'tab-fg-dhcp', name: 'fortigate/dhcp-mac-ldap-vip.conf' },
+                'fg-pol':  { id: 'tab-fg-pol',  name: 'fortigate/vdom-neoxgate-policies-4-32.conf' },
+                'tf-ec2':  { id: 'tab-tf-ec2',  name: 'terraform/ec2.tf' },
+                'tf-mon':  { id: 'tab-tf-mon',  name: 'terraform/monitoring.tf + cisco-2960s.cfg' }
+            };
+
+            document.querySelectorAll('.code-content').forEach(el => el.classList.add('hidden'));
+            document.getElementById(contents[tab].id).classList.remove('hidden');
+            document.getElementById('code-filename').textContent = contents[tab].name;
+
+            document.querySelectorAll('.code-tab-btn').forEach(btn => {
+                if (btn.dataset.tab === tab) {
+                    btn.className = 'code-tab-btn px-3 py-1.5 rounded bg-cyan-500 text-slate-950 font-semibold';
+                } else {
+                    btn.className = 'code-tab-btn px-3 py-1.5 rounded bg-slate-800 text-slate-300 hover:bg-slate-700';
+                }
+            });
+        }
+    </script>
+</body>
+</html>
